@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JMT · Jumping Master Teulaempollin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d2a;color:#f5f3e8;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;overflow:hidden}canvas{display:block;width:100vw;height:100dvh;touch-action:none}button{font:inherit;cursor:pointer}.hud{position:absolute;top:20px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font-weight:900;letter-spacing:.13em;font-size:14px;color:#fff;text-shadow:0 2px 8px #273c4b}.stats{display:flex;gap:10px}.stat{background:#182c3bc9;border:1px solid #ffffff39;border-radius:14px;padding:9px 15px;min-width:82px;backdrop-filter:blur(8px)}.label{font-size:10px;letter-spacing:.12em;color:#b8d5dd;font-weight:700}.value{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}.overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.card{pointer-events:auto;background:#152b3ce8;border:1px solid #ffffff42;border-radius:24px;padding:26px 30px;width:min(370px,calc(100vw - 36px));box-shadow:0 18px 60px #10253660;text-align:center;backdrop-filter:blur(12px)}.eyebrow{font-size:11px;letter-spacing:.2em;color:#80e4d0;font-weight:800}h1{font-size:38px;margin:6px 0 8px;letter-spacing:-.06em}p{font-size:15px;line-height:1.65;color:#d4e3e8;margin:0 0 18px}.primary{border:0;border-radius:13px;background:#a6f0d3;color:#14352e;font-weight:850;padding:13px 24px;width:100%;box-shadow:0 4px 0 #52b59c}.bottom{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;width:min(400px,90vw)}.hint{font-size:13px;font-weight:700;text-shadow:0 2px 7px #122737;background:#172c3bbd;padding:8px 15px;border-radius:20px;display:inline-block}.meter{height:12px;background:#172c3bc9;border:1px solid #ffffff60;border-radius:12px;margin:8px auto;position:relative;overflow:hidden;width:190px}.zone{position:absolute;left:65%;width:25%;height:100%;background:#6ce0ac}.needle{position:absolute;top:0;height:100%;width:4px;background:#fff;left:0;box-shadow:0 0 5px #fff}.hidden{display:none}.actions{display:flex;gap:8px;margin-top:8px;justify-content:flex-start;pointer-events:auto}.small{background:#182c3bc9;color:white;border:1px solid #ffffff40;border-radius:10px;padding:6px 10px;font-size:12px}.flash{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-size:25px;font-weight:900;color:#fff;text-shadow:0 2px 8px #233e4c;pointer-events:none;white-space:nowrap}@media(max-width:500px){.hud{top:12px;left:12px;right:12px}.stat{padding:6px 9px;min-width:62px}.value{font-size:19px}.brand{font-size:11px}.card{padding:20px}h1{font-size:32px}}
+.zone{left:54%;width:31%}
+.layer{display:inline-block;margin-top:7px;padding:5px 10px;border:1px solid #ffffff50;border-radius:20px;background:#14283bc9;color:#b5f6e2;font-size:12px;font-weight:800;letter-spacing:.04em}
+.layerInfo{margin-top:4px;padding:7px 9px;border-radius:9px;background:#14283bbd;color:#d5e9ef;font-size:11px;line-height:1.4;max-width:180px;pointer-events:none}
+.currentHeight{position:absolute;top:0;left:50%;transform:translateX(-50%);color:#fff;font-size:clamp(22px,3vw,34px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;text-shadow:0 2px 7px #14283b,0 0 14px #14283b88}
+.titleScreen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,28px);overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#236779 0%,#12364e 37%,#0b1e35 72%,#071524 100%)}
+.titleScreen.hidden{display:none}
+.titleScreen::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 22%,#d8f8ec 50%,transparent 100%),radial-gradient(2px 2px at 83% 18%,#f9cf78 50%,transparent 100%),radial-gradient(1px 1px at 34% 68%,#c3eee4 50%,transparent 100%);background-size:190px 170px,240px 210px,130px 150px;opacity:.55}
+.titleScreen::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-24%;height:44%;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 24px,#4dd0bf24 25px 26px),repeating-linear-gradient(90deg,transparent 0 65px,#4dd0bf20 66px 67px);transform:perspective(220px) rotateX(38deg);mask-image:linear-gradient(transparent,#000 65%)}
+.titleLogo{position:relative;z-index:1;display:block;width:min(780px,92vw,calc(57vh * 1.8));height:auto;max-height:57vh;object-fit:contain;filter:drop-shadow(0 12px 24px #06162580);pointer-events:none}
+.titleStart{position:relative;z-index:1;min-width:190px;padding:14px 38px;border:2px solid #fff1a8;border-radius:14px;background:linear-gradient(#ffe794,#f6ac35);color:#17344c;font-size:21px;font-weight:900;letter-spacing:.16em;box-shadow:0 5px 0 #a65b20,0 10px 24px #06162580;cursor:pointer}
+.titleStart:hover{filter:brightness(1.08)}.titleStart:active{transform:translateY(3px);box-shadow:0 2px 0 #a65b20}.titleStart:focus-visible{outline:3px solid #83f4dc;outline-offset:5px}
+.rankButton{position:relative;z-index:1;border:1px solid #82c9c9;border-radius:10px;background:#153a50;color:#d4fff1;font-weight:750;padding:9px 18px}
+.rankDialog{width:min(440px,calc(100vw - 28px));max-height:85dvh;overflow:auto;color:#f5f3e8;background:#132b3f;border:1px solid #52758a;border-radius:20px;padding:22px;box-shadow:0 18px 60px #07152499}
+.rankDialog::backdrop{background:#071524b8;backdrop-filter:blur(3px)}
+.rankHeader{display:flex;align-items:center;justify-content:space-between;gap:10px}.rankHeader h2{margin:0;font-size:24px}
+.rankList{list-style:none;padding:0;margin:14px 0 0}.rankList li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 5px;border-bottom:1px solid #ffffff26;font-variant-numeric:tabular-nums}.rankList .rankNumber{color:#f5c66e;font-weight:800}.rankList .rankName{overflow-wrap:anywhere;font-weight:700}.rankList .rankHeight{color:#aaf0d8;font-weight:750}
+.scoreForm{display:grid;gap:8px;margin:12px 0}.scoreForm input{width:100%;padding:10px 12px;border:1px solid #52758a;border-radius:9px;background:#0c2134;color:#fff;font:inherit}.scoreForm button{border:0;border-radius:9px;background:#a6f0d3;color:#14352e;padding:10px;font-weight:800}.scoreStatus{font-size:13px;color:#c9e7e5;min-height:1em;margin:0}.card{max-height:90dvh;overflow:auto}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="절벽 사이 로프 트램펄린 점프 게임"></canvas>
+<section class="titleScreen" id="titleScreen" aria-label="JMT 시작 화면">
+  <img class="titleLogo" src="jmt-logo.png" alt="JMT · Jumping Master Teulaempollin">
+  <button class="titleStart" id="titleStart">START</button>
+  <button class="rankButton" id="titleRanks">기록 · 순위</button>
+</section>
+<div class="hud"><div><div class="brand">▲ JMT</div><div class="layer" id="layer">대류권</div><div class="layerInfo" id="layerInfo">약 0~12 km · 구름과 날씨의 영역</div><div class="actions"><button class="small" id="reset">↻ 다시 시작</button><button class="small" id="sound">소리 켜기</button><button class="small" id="gameRanks">순위</button></div></div><div class="currentHeight" id="height" aria-label="현재 높이">0 m</div><div class="stats"><div class="stat"><div class="label">최고</div><div class="value" id="best">0 m</div></div></div></div>
+<div class="overlay hidden" id="overlay"><div class="card"><div class="eyebrow">ROPE TRAMPOLINE</div><h1 id="title">클리프 점프</h1><p id="description">처음에는 서서 기다립니다. 누르고 있다가 떼면 첫 점프가 시작돼요.</p>
+  <form class="scoreForm" id="scoreForm"><label for="playerName">순위표 닉네임</label><input id="playerName" maxlength="16" required autocomplete="nickname" placeholder="닉네임 입력"><button id="saveScore" type="submit">기록 등록</button><p class="scoreStatus" id="scoreStatus" aria-live="polite"></p></form>
+  <button class="primary" id="start">다시 도전</button></div></div>
+<dialog class="rankDialog" id="rankDialog" aria-labelledby="rankTitle"><div class="rankHeader"><h2 id="rankTitle">JMT 순위표</h2><button class="small" id="closeRanks">닫기</button></div><p class="scoreStatus" id="rankStatus" aria-live="polite"></p><ol class="rankList" id="rankList"></ol></dialog>
+<div class="flash" id="flash"></div><div class="bottom"><div class="hint" id="hint">스페이스 · 화면 터치</div><div class="meter hidden" id="meter"><div class="zone"></div><div class="needle" id="needle"></div></div></div>
+<script>
+const canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W,H,dpr,scale,mode='ready',y=0,v=0,cam=0,peak=0,combo=0,held=false,contact=false,initialLaunch=false,contactTime=0,feedback=0,particles=[],sound=false,audioCtx, last=0, t=0, best=0,lastApex=0;
+let scoreSubmitted=false,scoreSending=false;
+const desktopBridge=window.chrome?.webview,androidBridge=window.JmtAndroid,scoreRequests=new Map();let requestSequence=0;
+desktopBridge?.addEventListener('message',event=>{
+ const reply=event.data,request=scoreRequests.get(reply?.id);if(!request)return;
+ scoreRequests.delete(reply.id);clearTimeout(request.timer);reply.ok?request.resolve(reply.data):request.reject(Error('Score request failed'));
+});
+async function requestScores(method='GET',body){
+ if(androidBridge){const reply=JSON.parse(method==='POST'?androidBridge.saveScore(body.name,body.height):androidBridge.getScores());if(!reply.ok)throw Error('Score request failed');return reply.data}
+ if(desktopBridge)return new Promise((resolve,reject)=>{
+  const id=String(++requestSequence),timer=setTimeout(()=>{scoreRequests.delete(id);reject(Error('Score request timed out'))},20000);
+  scoreRequests.set(id,{resolve,reject,timer});desktopBridge.postMessage({id,method,body});
+ });
+ const response=await fetch('/api/leaderboard',method==='POST'?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(!response.ok)throw Error('Score request failed');return response.json();
+}
+// The standing character represents 2 meters.
+const UNITS_PER_M=28.5, UNITS_PER_KM=UNITS_PER_M*1000, GRAVITY=UNITS_PER_M*9.8;
+const FIRST_APEX=16*UNITS_PER_M, COMPRESSION=18;
+const CLIFF_METERS=1100/UNITS_PER_M, CLIFF_HEIGHT=CLIFF_METERS*UNITS_PER_M;
+const layers=[
+ {name:'대류권',at:0,info:'약 0~12 km · 구름과 날씨',colors:['#397ca3','#80c5d0','#f5d9aa']},
+ {name:'성층권',at:12,info:'약 12~50 km · 오존층과 높은 하늘',colors:['#245589','#508cbd','#a1cbd8']},
+ {name:'중간권',at:50,info:'약 50~80 km · 기온이 내려가는 영역',colors:['#19284f','#354d80','#657fa8']},
+ {name:'열권',at:80,info:'약 80~700 km · 오로라와 위성',colors:['#101831','#26335b','#365b78']},
+ {name:'외기권',at:700,info:'약 700 km 이상 · 희박한 기체',colors:['#090e23','#182345','#293759']},
+ {name:'우주',at:10000,info:'먼 우주 · 끝없이 펼쳐진 별',colors:['#050817','#10152c','#202442']}
+];
+function layerIndex(m){let i=0;while(i+1<layers.length&&m>=layers[i+1].at)i++;return i}
+function mixColor(a,b,f){let n=parseInt(a.slice(1),16),m=parseInt(b.slice(1),16);return 'rgb('+[16,8,0].map(s=>Math.round(((n>>s)&255)*(1-f)+((m>>s)&255)*f)).join(',')+')'}
+try{best=Number(localStorage.getItem('cliffJumpBestMeters'))||0}catch{}
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(1,Math.max(.55,W/650),Math.max(.65,H/680))}
+addEventListener('resize',resize);resize();
+function tone(freq,dur=.09){if(!sound)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.065,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
+function reset(){mode='ready';y=v=cam=peak=combo=lastApex=0;held=contact=initialLaunch=false;contactTime=0;particles=[];feedback=0;$('titleScreen').classList.remove('hidden');$('overlay').classList.add('hidden');$('meter').classList.add('hidden');$('flash').textContent='';updateHud()}
+function start(){mode='armed';y=v=cam=peak=combo=lastApex=0;held=contact=initialLaunch=false;contactTime=0;scoreSubmitted=scoreSending=false;$('titleScreen').classList.add('hidden');$('overlay').classList.add('hidden');$('meter').classList.add('hidden');}
+function press(){if(mode==='ready'||mode==='over')start();if(mode==='armed'){mode='playing';held=contact=initialLaunch=true;contactTime=0;$('meter').classList.remove('hidden');tone(220,.06);return}if(mode==='playing')held=true;}
+function formatHeight(units){let meters=Math.max(0,units/UNITS_PER_M);return meters<1000?meters.toLocaleString('ko-KR',{maximumFractionDigits:1})+' m':(meters/1000).toLocaleString('ko-KR',{maximumFractionDigits:2})+' km'}
+function finish(){mode='over';v=0;contact=false;held=false;let score=peak/UNITS_PER_M;best=Math.max(best,score);try{localStorage.setItem('cliffJumpBestMeters',best)}catch{}$('title').textContent='점프 종료';$('description').textContent='최고 높이 '+formatHeight(peak)+' · 연속 점프 '+combo+'회';$('start').textContent='다시 도전';$('saveScore').disabled=score<=0;$('scoreStatus').textContent='';try{$('playerName').value=localStorage.getItem('jmtPlayerName')||''}catch{}$('overlay').classList.remove('hidden');$('meter').classList.add('hidden');tone(180,.2)}
+function release(){let wasHeld=held;held=false;if(mode!=='playing'||!contact||!wasHeld)return;if(initialLaunch){initialLaunch=false;contact=false;contactTime=0;lastApex=FIRST_APEX;v=Math.sqrt(2*GRAVITY*lastApex);tone(440);burst();return}let quality=Math.max(0,1-Math.abs(contactTime-.48)/.22);contact=false;contactTime=0;combo=quality>.4?combo+1:0;
+// Each successful bounce raises the previous target apex by a small percentage.
+let target=quality>.4?lastApex*(1.25+quality*.15)+UNITS_PER_M:2.5*UNITS_PER_M;
+v=Math.sqrt(2*GRAVITY*target);lastApex=target;
+say(quality>.85?'완벽한 반동!':quality>.4?'좋아요!':'약한 반동');tone(quality>.4?440+Math.min(combo,10)*42:300);burst();}
+$('titleStart').onclick=e=>{e.stopPropagation();start();e.currentTarget.blur()};$('start').onclick=e=>{e.stopPropagation();start();e.currentTarget.blur()};$('reset').onclick=e=>{reset();e.currentTarget.blur()};$('sound').onclick=e=>{sound=!sound;$('sound').textContent=sound?'소리 끄기':'소리 켜기';if(sound)tone(520);e.currentTarget.blur()};
+function renderRanks(scores){
+ const list=$('rankList');list.replaceChildren();
+ const scope=(window.jmtDesktop?.leaderboard==='local'||androidBridge?.leaderboardMode()==='local')?'이 기기 순위표 · ':'';
+ $('rankStatus').textContent=scope+(scores.length?'최고 높이 기준 상위 100명':'아직 등록된 기록이 없습니다.');
+ scores.forEach((score,index)=>{
+  const row=document.createElement('li');
+  for(const [className,value] of [['rankNumber',(index+1)+'위'],['rankName',score.name],['rankHeight',formatHeight(score.height*UNITS_PER_M)]]){
+   const item=document.createElement('span');item.className=className;item.textContent=value;row.append(item);
+  }list.append(row);
+ });
+}
+async function openRanks(scores){
+ const dialog=$('rankDialog');if(!dialog.open){if(held)cancelHold();dialog.showModal()}
+ $('rankList').replaceChildren();
+ if(scores){renderRanks(scores);return}
+ if(!desktopBridge&&!androidBridge&&location.protocol==='file:'){$('rankStatus').textContent='공유 순위표는 JMT-시작.cmd로 실행하면 볼 수 있습니다.';return}
+ $('rankStatus').textContent='순위표를 불러오는 중입니다.';
+ try{renderRanks(await requestScores())}
+ catch{$('rankStatus').textContent='순위표를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'}
+}
+$('titleRanks').onclick=$('gameRanks').onclick=()=>openRanks();$('closeRanks').onclick=()=>$('rankDialog').close();
+$('scoreForm').onsubmit=async e=>{
+ e.preventDefault();if(scoreSubmitted||scoreSending||mode!=='over')return;
+ const name=$('playerName').value.trim();if(!name){$('scoreStatus').textContent='닉네임을 입력해 주세요.';return}
+ if(!desktopBridge&&!androidBridge&&location.protocol==='file:'){$('scoreStatus').textContent='JMT-시작.cmd로 실행하면 기록을 등록할 수 있습니다.';return}
+ scoreSending=true;$('saveScore').disabled=true;$('scoreStatus').textContent='기록을 등록하는 중입니다.';
+ try{
+  const scores=await requestScores('POST',{name,height:peak/UNITS_PER_M});scoreSubmitted=true;
+  try{localStorage.setItem('jmtPlayerName',name)}catch{}
+  $('scoreStatus').textContent='기록을 등록했습니다.';openRanks(scores);
+ }catch{$('scoreStatus').textContent='기록을 등록하지 못했습니다. 다시 시도해 주세요.'}
+ finally{scoreSending=false;$('saveScore').disabled=scoreSubmitted}
+};
+window.jmtAndroidBack=()=>{if($('rankDialog').open){$('rankDialog').close();return true}if(mode!=='ready'){reset();return true}return false};
+addEventListener('keydown',e=>{if($('rankDialog').open)return;if(e.code==='Space'||e.code==='ArrowUp'){if(e.target.closest?.('button')||mode==='over')return;e.preventDefault();if(e.repeat)return;if(mode==='ready'){start();return}press()}});addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'){if(held){e.preventDefault();release()}}});
+canvas.addEventListener('pointerdown',e=>{if(mode!=='armed'&&mode!=='playing')return;e.preventDefault();canvas.setPointerCapture(e.pointerId);press()});canvas.addEventListener('pointerup',release);
+function cancelHold(){held=false;if(initialLaunch)start()}
+canvas.addEventListener('pointercancel',cancelHold);addEventListener('blur',cancelHold);
+function say(s){$('flash').textContent=s;feedback=1.1}
+function updateHud(){$('height').textContent=formatHeight(y);$('best').textContent=formatHeight(Math.max(best*UNITS_PER_M,peak));let layer=layers[layerIndex(y/UNITS_PER_KM)];$('layer').textContent=layer.name;$('layerInfo').textContent=layer.info}
+function burst(){for(let i=0;i<20;i++)particles.push({x:(Math.random()-.5)*110,z:Math.random()*8,vx:(Math.random()-.5)*170,vy:Math.random()*170+40,life:.65})}
+function step(dt){t+=dt;if(mode==='playing'){
+if(contact){contactTime+=dt;if(!initialLaunch&&((!held&&contactTime>.12)||contactTime>.68))finish();}
+else{y+=v*dt-.5*GRAVITY*dt*dt;v-=GRAVITY*dt;if(y<=0&&v<0){y=0;v=0;contact=true;contactTime=0;tone(220,.06);}}
+peak=Math.max(peak,y);cam=Math.max(0,y-120);let p=contact?Math.min(1,contactTime/.68):0;$('needle').style.left=(p*96)+'%';$('hint').textContent=initialLaunch?'손을 떼면 첫 점프!':contact?(contactTime>=.37&&contactTime<=.58?'지금 떼세요!':held?'누른 채로 기다리세요':'지금 누르세요'):(v<0?(held?'누른 채 착지하세요':'착지 전에 누르고 유지하세요'):'착지 준비 · 누르고 유지');
+}else $('hint').textContent='스페이스 / 화면을 눌렀다 떼면 시작';
+for(let p of particles){p.x+=p.vx*dt;p.z+=p.vy*dt;p.vy-=350*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);if(feedback>0){feedback-=dt;if(feedback<=0)$('flash').textContent=''}updateHud()}
+function poly(points,fill){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function line(x1,y1,x2,y2,color,width){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function ellipse(x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+const gymnastPathCache=new Map();
+function gymnastShape(d,color){let p=gymnastPathCache.get(d);if(!p){p=new Path2D(d);gymnastPathCache.set(d,p)}ctx.fillStyle=color;ctx.fill(p)}
+function drawGymnast(rise,fall,crouch){
+ // The illustration uses the same proportions and colors as character-gymnast.svg.
+ ctx.save();ctx.scale(57/215,57/215);ctx.translate(-90,-234);
+ let hipY=145+crouch*13,footY=222-rise*10;
+ for(let side of [-1,1]){
+  let hipX=90+side*10,kneeX=90+side*(13+crouch*11+rise*5),kneeY=(hipY+footY)/2-crouch*3;
+  let footX=90+side*(16+fall*4);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  line(hipX,hipY,kneeX,kneeY,'#d4e0e9',20);line(kneeX,kneeY,footX,footY,'#e4edf2',16);
+  line(hipX+side*6,hipY,kneeX+side*6,kneeY,'#2a6088',3);
+  line(kneeX+side*6,kneeY,footX+side*5,footY,'#2a6088',3);
+  ctx.save();ctx.translate(footX,footY);ctx.scale(side,1);
+  gymnastShape('M-8 -6H7L14 5Q17 9 13 12H-4Q-10 11 -10 7Z','#f5f6ef');
+  line(-5,9,11,9,'#708397',2);ctx.restore();
+ }
+ ctx.save();ctx.translate(0,crouch*13);
+ let air=clamp01(y/(UNITS_PER_M*2));
+ let armAngle=(mode==='ready'||mode==='armed')?0:-1.85+air*.75+rise*.95+fall*.85-crouch*.12;
+ for(let side of [-1,1]){
+  ctx.save();if(side===1){ctx.translate(180,0);ctx.scale(-1,1)}
+  ctx.translate(72,96);ctx.rotate(armAngle);ctx.translate(-72,-96);
+  gymnastShape('M72 94Q65 89 59 78L45 49 38 34Q34 29 30 32 26 35 30 42L37 60 49 89Q54 104 68 109Z','#e8aa82');
+  gymnastShape('M30 42 26 33Q22 29 24 26 26 25 29 29L27 20Q27 17 30 18L33 26 32 17Q33 14 35 17L38 27 38 20Q40 18 41 21L42 32 38 39Z','#e8aa82');ctx.restore();
+ }
+ gymnastShape('M80 72h20v25H80Z','#d99671');
+ gymnastShape('M76 88 82 87Q90 99 98 87L104 88 110 99 107 120 113 149Q104 155 90 155 76 155 67 149L73 120 70 99Z','#20476d');
+ gymnastShape('M75 91 81 89Q90 103 99 89L105 91Q102 105 90 107 78 104 75 91Z','#2f9d9a');
+ gymnastShape('M73 119Q90 112 108 102L107 113Q89 124 71 129Z','#49b5ae');
+ gymnastShape('M71 128Q91 122 107 112L108 117Q89 129 70 134Z','#f2c46d');
+ gymnastShape('M68 146q22 6 44 0l1 5q-23 8-46 0Z','#163754');
+ gymnastShape('M65 43Q65 25 90 24 115 25 115 43V61Q114 81 90 86 66 81 65 61Z','#e8aa82');
+ gymnastShape('M65 53q-9-4-8 5 1 8 10 8M115 53q9-4 8 5-1 8-10 8Z','#d99671');
+ gymnastShape('M65 52Q58 42 63 32 68 19 86 19 104 15 114 27 122 37 115 53L109 46Q100 48 93 40 83 48 72 46Z','#29394c');
+ gymnastShape('M65 38Q72 24 88 25L86 29Q73 29 67 40Z','#45566b');
+ ellipse(77,58,2,3,'#26374a');ellipse(103,58,2,3,'#26374a');
+ line(89,62,87,67,'#c77e60',2);ctx.beginPath();ctx.arc(90,72,7,.2,Math.PI-.2);ctx.strokeStyle='#a95750';ctx.lineWidth=2;ctx.stroke();
+ ctx.restore();ctx.restore();
+}
+function rand(n){let a=Math.sin(n*127.1+311.7)*43758.5453;return a-Math.floor(a)}
+function cloud(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#f1faf3a0';ctx.beginPath();ctx.ellipse(0,0,66,13,0,0,7);ctx.ellipse(-18,-10,30,17,0,0,7);ctx.ellipse(18,-15,25,20,0,0,7);ctx.fill();ctx.restore()}
+function clamp01(n){return Math.max(0,Math.min(1,n))}
+function atmosphere(shift){
+ let altitude=Math.max(0,y/UNITS_PER_KM), i=layerIndex(altitude), a=layers[i], b=layers[Math.min(i+1,layers.length-1)];
+ let f=b===a?0:clamp01((altitude-a.at)/(b.at-a.at));f=f*f*(3-2*f);
+ let colors=a.colors.map((c,k)=>mixColor(c,b.colors[k],f));
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,colors[0]);sky.addColorStop(.48,colors[1]);sky.addColorStop(1,colors[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ let day=1-clamp01((altitude-9)/8);
+ if(day>0){ctx.save();ctx.globalAlpha=day;
+ let sunX=W*.76,sunY=H*.17,sunR=Math.min(W,H)*.055;
+ ctx.save();ctx.globalAlpha=clamp01((y-CLIFF_HEIGHT)/UNITS_PER_M/3);
+ let glow=ctx.createRadialGradient(sunX,sunY,sunR*.6,sunX,sunY,sunR*3.5);
+ glow.addColorStop(0,'#fff4caaa');glow.addColorStop(1,'#fff4ca00');ctx.fillStyle=glow;ctx.fillRect(sunX-sunR*3.5,sunY-sunR*3.5,sunR*7,sunR*7);
+ ellipse(sunX,sunY,sunR,sunR,'#fff3ce');ctx.restore();
+ let openSky=clamp01((y-CLIFF_HEIGHT)/UNITS_PER_M/3);
+ ctx.save();ctx.globalAlpha=day*openSky;
+ for(let layer=0;layer<3;layer++){let yy=H*(.48+layer*.17)+shift*(.08+layer*.06);let pts=[[0,H]];for(let x=-40;x<W+80;x+=55){let n=Math.round((x+40)/55);pts.push([x,yy-(35+rand(n+layer*40)*100)*(1-layer*.15)])}pts.push([W,H]);poly(pts,['#6399ab','#527f94','#426e83'][layer]);}ctx.restore();
+ ctx.save();ctx.globalAlpha=day*(1-openSky);
+ // Distant canyon walls fill the view from the canyon floor and recede as we climb.
+ for(let wall=0;wall<3;wall++){
+  let rim=-H*.32+shift*(.44+wall*.13)+wall*H*.07;
+  let ridge=[[0,H]];for(let x=0;x<=W+45;x+=45){let n=Math.round(x/45);ridge.push([x,rim+rand(n+wall*80)*H*.10]);}ridge.push([W,H]);
+  poly(ridge,['#9caeb5','#899da4','#788d94'][wall]);
+  ctx.save();ctx.clip();for(let j=0;j<18;j++){let x=rand(j+wall*70)*W,yy=rim+rand(j+400)*H;
+   poly([[x,yy],[x+W*.10,yy+H*.04],[x+W*.035,yy+H*.25]],'#536d782b');}ctx.restore();
+ }
+ ctx.restore();ctx.save();ctx.globalAlpha=day*openSky;
+ for(let j=0;j<8;j++){let x=((rand(j+7)*W+t*(2+j%3)+W+140)%(W+280))-140;
+ let yy=((rand(j+90)*(H+120)+shift*(.10+j*.015))%(H+120))-60;
+ cloud(x,yy,.45+rand(j+20)*.7)}ctx.restore();ctx.restore();}
+ let ozone=clamp01(1-Math.abs(altitude-27)/20);
+ if(ozone>0){ctx.save();ctx.globalAlpha=ozone*.24;let g=ctx.createLinearGradient(0,H*.2,0,H*.8);g.addColorStop(0,'transparent');g.addColorStop(.5,'#79cce8');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,H*.2,W,H*.6);ctx.restore();
+ // A distant passenger aircraft in the stratosphere.
+ let px=((t*24+W*.2)%(W+100))-50, py=H*.32;ctx.save();ctx.globalAlpha=ozone;
+ ellipse(px,py,22,3,'#e6f0f4');poly([[px-4,py],[px+4,py-10],[px+9,py-10],[px+4,py+2]],'#c0d7e1');poly([[px-18,py],[px-22,py-7],[px-16,py-5],[px-12,py]],'#e6f0f4');ctx.restore();}
+ let stars=clamp01((altitude-25)/80);
+ if(stars>0){ctx.save();ctx.globalAlpha=stars;
+ // Repeating vertical star fields keep the sky populated at any altitude.
+ for(let j=0;j<145;j++){let x=rand(j+401)*W;let yy=((rand(j+810)*(H+40)+shift*(.12+rand(j+200)*.08))%(H+40))-20;let r=.5+rand(j+75)*1.25;
+ ellipse(x,yy,r,r,`rgba(225,238,255,${.35+.55*rand(j+1200)})`);}
+ ctx.restore();}
+ let meteor=clamp01(1-Math.abs(altitude-65)/20);
+ if(meteor>0){ctx.save();ctx.globalAlpha=meteor*.8;for(let j=0;j<4;j++){let px=((rand(j+2300)*W+t*(65+j*12))%(W+100))-50,py=H*(.18+rand(j+2400)*.45);line(px-28,py-17,px,py,'#ffdfab',2);ellipse(px,py,2,2,'#fff4dc');}ctx.restore();}
+ let aurora=clamp01(1-Math.abs(altitude-200)/140);
+ if(aurora>0){ctx.save();ctx.globalAlpha=aurora*.4;for(let j=0;j<3;j++){
+ let g=ctx.createLinearGradient(0,H*.18,0,H*.72);g.addColorStop(0,'transparent');g.addColorStop(.5,['#69efbe','#9a8cff','#59c7ef'][j]);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H*.34+j*14);
+ for(let x=0;x<=W+12;x+=12)ctx.lineTo(x,H*.34+j*14+Math.sin(x/95+t*.5+j)*H*.08);
+ ctx.lineTo(W,H*.65);ctx.lineTo(0,H*.65);ctx.closePath();ctx.fill();}ctx.restore();}
+ if(altitude>=80&&altitude<700){let opacity=Math.min(clamp01((altitude-80)/35),clamp01((700-altitude)/80));ctx.save();ctx.globalAlpha=opacity;
+ let sx=((W*.8+t*12)%(W+100))-50,sy=H*.24;ctx.translate(sx,sy);ctx.rotate(-.25);
+ line(-20,0,20,0,'#d8dce1',2);poly([[-6,-5],[6,-5],[7,5],[-6,5]],'#e6c17d');
+ for(let x of [-24,12]){poly([[x,-6],[x+12,-6],[x+12,6],[x,6]],'#528cbf');line(x,0,x+12,0,'#a6cae3',1)}ctx.restore();}
+ let earth=clamp01((altitude-50)/100);
+ if(earth>0){ctx.save();ctx.globalAlpha=earth;let horizon=H*.88;
+ ctx.beginPath();ctx.moveTo(-W*.2,H*1.04);ctx.quadraticCurveTo(W*.5,H*.72,W*1.2,H*1.04);ctx.lineTo(W*1.2,H+20);ctx.lineTo(-W*.2,H+20);ctx.closePath();
+ let g=ctx.createLinearGradient(0,horizon-H*.05,0,H);g.addColorStop(0,'#63b8dc');g.addColorStop(.12,'#287caa');g.addColorStop(1,'#17385c');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#8edaf0';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+}
+function draw(){let base=H*.77, shift=cam*scale,cx=W/2;
+atmosphere(shift);
+// The starting ledge sits deep inside the canyon. The rim begins above the
+// viewport and passes below the camera as the character climbs.
+function cliff(side){ctx.save();if(side===1){ctx.translate(W,0);ctx.scale(-1,1)}
+let edge=W*.38,anchor=base+shift,height=CLIFF_HEIGHT*scale,top=anchor-height;
+let at=f=>top+height*f,bottom=Math.max(H+shift+100,anchor+400*scale);
+let pts=[[0,top-36*scale],[edge*.42,top-28*scale],[edge*.72,top-8*scale],
+ [edge*.78,at(.08)],[edge*.70,at(.28)],[edge*.88,at(.50)],
+ [edge*.78,at(.76)],[edge,anchor],[edge*.92,anchor+100*scale],
+ [edge*.75,anchor+230*scale],[edge*.5,bottom],[0,bottom]];
+poly(pts,'#655d61');ctx.save();ctx.clip();
+poly([[0,top-36*scale],[edge*.52,top-15*scale],[edge*.40,at(.28)],
+ [edge*.65,at(.65)],[edge*.38,anchor+80*scale],[edge*.55,bottom],[0,bottom]],'#87736b');
+poly([[edge*.52,top-15*scale],[edge,top],[edge,anchor],
+ [edge*.92,anchor+100*scale],[edge*.5,bottom],[edge*.55,bottom],
+ [edge*.38,anchor+80*scale],[edge*.65,at(.65)],[edge*.40,at(.28)]],'#514f59');
+for(let i=0;i<65;i++){let yy=top+(i*30+8)*scale;
+ line(0,yy,edge*(.30+rand(i+side*20)*.7),yy+12*scale,'#b39b8666',2*scale);}
+for(let i=0;i<30;i++){let xx=rand(i+side*70)*edge*.8,yy=top+(i*43+25)*scale;
+ line(xx,yy,xx-7*scale,yy+20*scale,'#403f4955',2*scale);}
+ctx.restore();
+poly([[0,top-41*scale],[edge*.42,top-34*scale],[edge*.72,top-12*scale],
+ [edge*.75,top+1*scale],[edge*.42,top-13*scale],[0,top-21*scale]],'#83a766');
+for(let i=0;i<9;i++){let x=rand(i+side*30)*edge*.65;let yy=top-(29-x/edge*16)*scale;
+ line(x,yy,x-3*scale,yy-7*scale,'#a4bf77',2*scale)}ctx.restore()}
+cliff(0);cliff(1);
+let ropeY=base+shift-9*scale, left=W*.38*.83,right=W-left;
+let compression=initialLaunch?COMPRESSION*(1-Math.exp(-contactTime*9)):contact?COMPRESSION*Math.sin(Math.PI*Math.min(1,contactTime/.48)):0;
+let sag=(5+compression)*scale;
+function rope(off,color,w){ctx.beginPath();ctx.moveTo(left,ropeY+off);ctx.quadraticCurveTo(cx,ropeY+off+sag*2,right,ropeY+off);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()}
+rope(10*scale,'#513d31',5*scale);rope(0,'#71513a',7*scale);
+for(let i=0;i<=24;i++){let f=i/24,x=left+(right-left)*f,yy=ropeY+4*sag*f*(1-f);line(x,yy,x+4*scale,yy+10*scale,'#d4ac72',2*scale)}
+rope(-2*scale,'#e0bd83',3*scale);
+for(let x of [left,right]){line(x,ropeY+13*scale,x,ropeY-20*scale,'#69492f',8*scale);ellipse(x,ropeY-20*scale,5*scale,3*scale,'#e7bc7b')}
+for(let p of particles)ellipse(cx+p.x*scale,base+shift-p.z*scale,3*scale,3*scale,`rgba(255,223,150,${p.life})`);
+let feet=base+shift-y*scale+compression*scale;let bob=0;
+if(y<45)ellipse(cx,base+shift+3*scale,18*scale,4*scale,'#26374666');
+ctx.save();ctx.translate(cx,feet+bob);ctx.scale(scale,scale);
+// Gymnast poses change with ascent, descent and trampoline compression.
+let rise=mode==='playing'&&!contact?clamp01(v/450):0;
+let fall=mode==='playing'&&!contact?clamp01(-v/450):0;
+let crouch=initialLaunch?compression/COMPRESSION:contact?Math.sin(Math.PI*Math.min(1,contactTime/.48)):0;
+drawGymnast(rise,fall,crouch);
+ctx.restore();
+if(mode==='ready'){ctx.fillStyle='#f7ebd7';ctx.font=`700 ${Math.max(11,14*scale)}px system-ui`;ctx.textAlign='center';ctx.fillText('로프 트램펄린',cx,base+shift+33*scale)}
+}
+function frame(now){let dt=last?Math.min(.035,(now-last)/1000):0;last=now;if(!$('rankDialog').open)step(dt);draw();requestAnimationFrame(frame)}
+reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
